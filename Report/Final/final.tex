@@ -48,6 +48,7 @@
 \settopmatter{printacmref=false}
 \renewcommand\footnotetextcopyrightpermission[1]{}
 %%
+\usepackage{array}
 %% \BibTeX command to typeset BibTeX logo in the docs
 \AtBeginDocument{%
   \providecommand\BibTeX{{%
@@ -416,6 +417,7 @@ direction in which the data moves as it is processed and resolved.
 Each of these modules and the four oracles are examined in detail next.
 
 \subsubsection{Collector Object}
+\label{sec:collector}
 The Collector module takes in a search engine query in the form of a string
 along with an integer value representing the number of times the query should
 be executed to generate results that may contain advertisements.
@@ -449,7 +451,11 @@ form chosen by the user.
 
 A key capability of the Collector module is that it executes the queries in a
 multi-threaded manner.
-This is necessary due to the variable amount of time each request takes.
+This is necessary due to the variable amount of time each request
+takes\footnote{The timeout value for how long to wait before discarding the
+request is set by the SERP itself, and the user
+is not charged for queries that are blocked, this is in contrast to the
+Detector which needs to handle timeouts directly}.
 Some requests are blocked due to the issues mentioned above and fail very
 quickly, others complete but return no ads which happens faster than responses
 that complete successfully and return some number of ad URLs.
@@ -493,8 +499,8 @@ user as possible.
 Knowing that adversaries use cloaking to attempt to hide their activities, the
 Detector module utilizes a number of techniques to bypass this cloaking.
 The work of the detector module in the
-context of the advertising delivery workflow is illustrated on the bottom section of
-figure~\ref{fig:ad_workflow_modules}
+context of the advertising delivery workflow is illustrated on the bottom
+section of figure~\ref{fig:ad_workflow_modules}
 
 A key design decision in regards to the Detector module was that of blocking
 as many unneeded resources as possible.
@@ -505,29 +511,123 @@ residential proxy service is billed).
 This does result in a tradeoff, in that there are known cloaking techniques that
 utilize some of these items and could therefore be missed.
 I attempted to retain enough data in this design to make the module as effective
-as possible while staying within the lower usage tier of the Oxylabs proxy
+as possible while staying within the lowest usage tier of the Oxylabs proxy
 service.
 
-Talk about User-Agents and cloaking avoidance
+At face value, the Detector module suffers from the same speed limitation that
+held back the Collector module, that being how to process literally thousands of
+requests that can take up to 60 seconds or more to
+complete\footnote{I set a custom timeout value of 60 seconds in my
+implementation, but this is a
+variable in the code and can be set based on researcher preference.} in a
+reasonable amount of time.
+The Python Playwright library which is used for better human user emulation
+and to bypass cloaking does not support multi-threaded
+workloads~\cite{playwright_python_docs}, so the
+solution I used for the Collector module will not work here.
+Playwright though does support asynchronous execution, meaning that it is
+possible to send requests before the responses of earlier sent requests are
+returned.
+I use a semaphore to set the max number of concurrent requests at 50.
+Like with the Collector module, this value can be adjusted to suit user
+preference\footnote{Residential API providers do limit the number of concurrent
+requests allowed, so care should be taken to ensure the semaphore value is
+equal to or less than this value.}.
 
-How and why I dropped metadata and images to get faster response.
+\paragraph{Cloaking Protections}
+The Detector module is the one that most directly interfaces with various
+cloaking mechanisms.
+The Collector module does not need to be concerned with cloaking at the level
+of the Detector because those requests are only ever going to the ad network
+administrator.
+The cloaking begins after that point, when the final landing page is being
+accessed.
+A number of design decisions were made centered around bypassing as many of
+these adversarial defenses as possible.
 
-Why I had to use residential proxies and what that is.
+The largest single factor in better emulating legitimate human user activity,
+and thereby increase the odds of bypassing cloaking mechanisms was the
+utilization of the Playwright~\cite{playwright_python_docs} and
+Playwright-Stealth~\cite{mattwmaster58_playwright_stealth} Python libraries.
+Rather than naivley attempting to pull the ad URL's via the commonly used Python 
+requests library, and its associated known fingerprints, Playwright uses real
+web browsers\footnote{All testing I did used Chromium, but options for both
+Firefox and Webkit engines exist as well} to make the requests, and the
+Playwright-Stealth library allows for some additional (although limited) bot
+bypass functionality.
+These libaries also allow for a level of configuration and modification of the
+resulting web requests that is not possible with standard Python Request
+library.
 
-Discuss playwright and playwright stealth and advantages over requests library.
-- Talk about what playwright can drop
-- Discuss JS redirects and how playwright can resolve.
+Geographic monitoring is one of the ways adversaries detect researchers and
+identify victims, but it is also a way that Google monitors for anomolous and
+out of the ordinary requests.
+For this reason, all requests sent by the detector use the same origination
+location as was used by the Collector.
+This is not mandatory, and the user has the freedom to select these
+independently of each other, but all testing I conducted used California as the
+source of the requests for the reasons earlier specified in
+Section~\ref{sec:collector}.
 
-Asynchronous architecture and how that allows for multiple concurrent requests.
+Another cloaking mechanism is changing the final URL based on user-agent
+presented in the course of final ad landing page resolution.
+Much like with geographic monitoring, if anomolous user-agent strings are
+detected, the adversary will send a benign response rather than redirecting to
+the malicious landing page.
+To try to blend in with legitimate traffic as much as possible I set the
+user-agent to be that of a Chrome browser running on Windows 10.
 
-Residential proxy API and costs
-- How responses look
-- Integrations with other API Providers
+One of the most powerful cloaking techniques is utilizing JavaScript based
+redirection.
+These redirects can only be evaluated if the web browser in use is capable of
+executing JavaScript.
+Tools commonly used by researchers such as the Python Requests library, CURL,
+and WGET and others do not have the capability of executing JavaScript.
+Playwright however, since it does have the ability to execute JavaScript is
+able to evaluate the call, and then follow the redirect.
+Because of this, using Playwright we are able to bypass this otherwise very
+effective cloaking technique.
 
-What data is returned in what form
-- dict of ad info (describe fields)
+\paragraph{Residential Proxy Usage}
+For this research, all requests to resolve the final landing page URL's were
+made via the usage of a paid residential proxy.
+This was necessary for twp main reasons, first Autonomous System Number (ASN)
+fingerprinting and cloaking
+protections, second to spread the large number requests across multiple IP's.
+As with the SERP usage, every attempt was made to keep costs as minimal as
+possible, and this work can be reproduced using only the lowest usage tier of
+most commercial residential proxy offerings.
+There are ways to spoof IP addresses, and some open source work exists that
+attempts to provide an alternative to residential proxies, but currently the
+commercially available options are the quickest and easiest (if not cheapest)
+way to get this functionality.
+The Oxylabs residential proxy offering is what was used for this research.
 
-Advertising Diagram with Modules show
+ASN fingerprinting is used as a part of cloaking to identify the type of IP
+provider.
+IP's are generally grouped under ASN's, and then can often be classified as
+residential, commercial, educational, government, etc.
+Adversaries can base cloaking decisions on the type of traffic observed.
+For example, recent ClickFix attacks targeting home Cluade installations would
+likely only redirect requests from residential IP addresses to the malicious
+URL, and all others would get a benign landing page.
+
+Some adversaries, while targeting corporate networks, may still only serve ads
+to residential IP addresses.
+Since many technical employees work remote, and log into work resources over a
+VPN, these workers present a residential IP address when using non-VPN
+controlled resources.
+Thus, when viewing ads, they do so with a residential VPN, meaning the adversary
+can still target corporate networks, but limit themselves to residential IP
+addresses.
+
+The ability to access multiple IP address as the source of requests is another
+benefit of residential proxies.
+A single IP address making all of these requests in such a short period of time
+would likely be noticed, if not by the search provider, then by the malicious
+actor supplying the ad's.
+For this reason, the ability to spread these requests across numerous IP's
+is beneficial to researchers.
 
 \begin{figure}[htbp]
   \centering
@@ -538,38 +638,135 @@ Advertising Diagram with Modules show
   \label{fig:ad_workflow_modules}
 \end{figure}
 
-\subsubsection{Classifier Object}
-Describe Object goal -> assess using classifiers
+\paragraph{Data Types and Enrichment}
+In contrast to the Collector, which returned a simple list of URL's in string
+format, the Detector enriches the data it collects and creates a Python
+dictionary object for each initial URL it recieves from the Collector.
+These dictionary objects are collected in a Python list, and it is this list of
+dictionary objects that is used by the next module, the Classifier.
 
-Discuss what data is returned and in what form
+Each item in the dictionary, and its associated explanation is shown in
+Table~\ref{tab:detector-dict}.
+
+\begin{table}[h]
+  \caption{Fields in the dictionary returned by the Detector module.}
+  \label{tab:detector-dict}
+  \begin{tabular}{l>{\raggedright\arraybackslash}p{0.60\columnwidth}}
+    \toprule
+    \textbf{Key} & \textbf{Description} \\
+    \midrule
+    \texttt{OriginalURL} & {Original URL before redirection (str)} \\
+    \texttt{ResponseHeaders} & {HTML Headers from initial response (dict)} \\
+    \texttt{RequestHeaders}  & {HTML Headers submitted by user (dict)} \\
+    \texttt{FinalURL}        & {Final URL after following all redirects (str)} \\
+    \texttt{CleanURL}        & {Final URL but with any lingering google ad network parameters removed (str)} \\
+    \texttt{Domain}          & {Domain only, pulled from FinalURL (str)} \\
+    \texttt{DomainIsMalicious} & {"Unknown" - if found to be malicious by an oracle, will be updated accordingly (str)} \\
+    \texttt{Text}      & {The full HTML of the final landing page, minus images and media (str)} \\
+    \texttt{URLIsMalicious}  & {"Unknown" - if found to be malicious by an oracle, will be updated accordingly (str)} \\
+    \texttt{SSLValidFrom}    & {Unix timestamp of SSL certificate creation date (int)} \\
+    \texttt{ClickFixString}  & {False - if found to have signs of Clickfix by oracle, will be updated accordingly (bool)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+As soon as a final ad landing page is identified, the dictionary of website data
+and metatadata is updated.
+All dictionary entries are appended to a list of other previously created
+dictionaries.
+It is this list of dictionary entries that is made avaliable to the Classifier
+for analysis against the four oracles.
+
+\subsubsection{Classifier Object}
+As the name suggests, the classifier is the module that does the work of
+analysing the data generated by the Detector.
+The final goal is to identify any ads that have indicators of malvertising.
+To complete this, the Classifier uses four different oracles, the Domain oracle,
+the URL oracle, the SSL oracle, and the ClickFix oracle.
 
 \subsubsection{Oracles}
-\begin{itemize}
-\item Domain BlockList Oracle
-  What it is (detials like how many domains included)
-  Where I got it from
-  how often it is updated
-  How analysis is done
-  FP's -> what they look like and how they show the oracle works
-\item URLHaus Oracle
-  What it is (details like how many URLs included)
-  Where I got it from
-  - Mention that you need an accoutn at URLHaus
-  how often it is updated
-  How analysis is done
-\item SSL Oracle
-  What it is
-  Some sort of citation to use to justify that SSL certs are new in malvertising
-  How analysis is done
-  - Maybe worth mentioning UNIX timestamps from epoch
-  FP's what they look like and how they show the oracle works
-\item ClickFix Oracle
-  What it is and goals
-  How JS puts stuff into the clipboard
-  How analysis is done
-  FP's what they look like and how they show the oracle works
-\end{itemize}
+None of these alone are a smoking gun guaranteeing maliciousness, but each is
+an indicator that would be seen if the landing page is malicious.
+An review of each oracle and how it achieves it's goals follows.
 
+\paragraph{Domain BlockList Oracle}
+The domain blocklist oracle is the most straightforward and easy to
+understand of the four different oracles.
+This oracle accepts a string representing a domain, provided by the Classifier
+module
+This domain is compared to a list of known malicious domains.
+If the domain is found on the list of malicious domains, then the dictionary
+key \texttt{DomainIsMalicious} is updated to contain the boolean value True.
+If the domain is not found in the list of malicious domains, the value remains
+``Unknown''.
+
+The list that is used for the comparison is the ``malicious-domains'' list
+maintained by \texttt{romainmarcoux}~\cite{marcoux_2026_malicious_domains}.
+This list is actually an aggregation of lists from multiple sources and is
+updated every hour.
+The list itself is in plain text making it versatile, easy to use, and human
+readable.
+Currently the list contains approximatley 200k domains identified as malicious
+and it is free and publicly available.
+No account sign-up is required to view or download this list.
+
+\paragraph{URL Oracle}
+The URL oracle is very similar to the Domain oracle.
+Both are plaintext lists of indicators that can be pulled on demand, and
+are frequently updated.
+One big advantage of the URL oracle beyond simple coverage extension, is that
+many of the entries do not even have domains.
+Rather they have IP addresses listed directly in the URL's and do not require
+any sort of DNS resolution whatsoever.
+
+The comparsion that is done is via simple string matching in Python.
+It is the CleanURL dictionary entry which is compared to the malicious URL list.
+This is important becuase in some cases some lingering Google ad network
+parameters may still be present in the URL and they need to be removed for a
+more accurate assessment.
+If a match is found, the \texttt{URLIsMalicious} value is set to the boolean
+value True.
+
+The list that powers this oracle is the URLHaus Malicious URL
+list~\cite{abusech_2026_urlhaus}.
+This list, while not quite as large as the domain list, presently contains
+over 160k entries.
+The list is updated every 5 minutes making it very up to date.
+
+URLHaus does require a user be signed in to access the malicious URL list.
+There is not a monetary cost associated with this account, but pulling the list
+requires an API key which is included with a user account.
+
+\paragraph{ClickFix Oracle}
+The ClickFix oracle is sligthly different from the previous two.
+Instead of comparing against a static list, this oracle searches the final text
+of the ad landing page and searches for strings associated with clipboard
+manipulation.
+If either of these strings (\texttt{document.execCommand('copy')} or
+\texttt{navigator.clipboard.writeText}) is present in the \texttt{Text}
+dictionary entry, the \texttt{ClickFixString} entry is set to the boolean value
+True.
+Although a simple test, my results will show that sending data to the clipbaord
+is not commonly done, making this a useful test of maliciousness.
+
+\paragraph{SSL Oracle}
+This oracle is straightforward to understand.
+The Detector pulls the unix timestamp for the creation date of the the SSL
+certificate presented by the final ad landing page.
+If this certifcate was issued less than 24 hours before analysis, a
+new field \texttt{SSLShortDuration} is appended to the ad's dictionary entry
+and set to the boolean value True.
+On the other hand, if the certificate was issued more than 24 hous before
+the site was accessed, the value is set to False.
+
+The SSL oracle is a bit different from the earlier three in terms of usefulness.
+Initially, I assumed that very recently issued SSL certs could be an indication
+of a brand new website, and this could be a strong indicator of maliciousness.
+While I still think this is likely true, I have found that a number of sites
+legitimatley use very recently issued SSL certificates as well.
+While the oracle I think still has some analytical value, it's usefullness
+as an indicator of malicousness deserves more study.
+  
 \subsection{Executor}
 Brief overview of additional functionality provided.
 
@@ -590,6 +787,9 @@ Discuss how my expirement ran
 
 Review what the output looks like (what form)
 include screenshot if it will be helpful.
+
+talk about oracle FP's here and how they illustrate that the oracls work as
+expected.
 
 \subsection{Findings}
 No ads found :(

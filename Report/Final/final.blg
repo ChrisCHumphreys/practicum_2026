@@ -17,45 +17,45 @@ Warning--empty publisher in invernizzi_2016_cloak
 Warning--empty address in invernizzi_2016_cloak
 Warning--empty address in kumari_2024_ml_classification
 Warning--empty address in sakib_2015_automated_collection
-You've used 10 entries,
+You've used 14 entries,
             6273 wiz_defined-function locations,
-            1580 strings with 20794 characters,
-and the built_in function-call counts, 10177 in all, are:
-= -- 1189
-> -- 296
+            1598 strings with 21348 characters,
+and the built_in function-call counts, 13069 in all, are:
+= -- 1525
+> -- 364
 < -- 0
-+ -- 95
-- -- 111
-* -- 660
-:= -- 1013
-add.period$ -- 55
-call.type$ -- 10
-change.case$ -- 65
-chr.to.int$ -- 10
-cite$ -- 15
-duplicate$ -- 948
-empty$ -- 664
-format.name$ -- 131
-if$ -- 2356
++ -- 111
+- -- 139
+* -- 812
+:= -- 1325
+add.period$ -- 79
+call.type$ -- 14
+change.case$ -- 85
+chr.to.int$ -- 14
+cite$ -- 19
+duplicate$ -- 1228
+empty$ -- 864
+format.name$ -- 159
+if$ -- 2992
 int.to.chr$ -- 2
 int.to.str$ -- 1
 missing$ -- 24
-newline$ -- 130
-num.names$ -- 70
-pop$ -- 343
+newline$ -- 170
+num.names$ -- 98
+pop$ -- 423
 preamble$ -- 1
-purify$ -- 145
+purify$ -- 197
 quote$ -- 0
-skip$ -- 374
+skip$ -- 490
 stack$ -- 0
-substring$ -- 784
-swap$ -- 85
+substring$ -- 1004
+swap$ -- 101
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 286
+type$ -- 406
 warning$ -- 5
-while$ -- 72
+while$ -- 100
 width$ -- 0
-write$ -- 237
+write$ -- 317
 (There were 5 warnings)
