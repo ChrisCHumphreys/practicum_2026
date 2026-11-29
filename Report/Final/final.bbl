@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{14}
+\begin{thebibliography}{15}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -174,6 +174,18 @@
 \newblock
 \newblock
 \shownote{Accessed: November 28, 2026}.
+
+
+\bibitem[Nguyen and Bein(2023)]%
+        {nguyen_2023_data_science}
+\bibfield{author}{\bibinfo{person}{Sandra Nguyen} {and} \bibinfo{person}{Doina
+  Bein}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Data Science Analysis of Malicious Advertisements
+  and Threat Detection Automation for Cybersecurity Progress}. In
+  \bibinfo{booktitle}{\emph{2023 IEEE 13th Annual Computing and Communication
+  Workshop and Conference (CCWC)}}. \bibinfo{pages}{0695--0704}.
+\newblock
+\href{https://doi.org/10.1109/CCWC57344.2023.10099325}{doi:\nolinkurl{10.1109/CCWC57344.2023.10099325}}
 
 
 \bibitem[Peters(2016)]%
