@@ -355,14 +355,17 @@ provded URL is returned.
 This is illustrated in the four lowermost arrows in
 figure~\ref{fig:ad_workflow}.
 
-One important consideration in this work is the efficiency of the total process.
+One important consideration in this work is the efficiency of the total process,
+and the tool will be evaluated on its ability to collect and analyze
+advertisements
+in an efficient manner with minimal query failures.
 The vast majority of advertisements are legitimate so even putting aside
 cloaking and other known roadblocks, finding a malcious ad in a sea of
 legitimate ones is akin to searching for a needle in a haystack.
 One of the goals of this research is to find a way to quicky analyze the ads, or
 the haystack.
 Essentially, the more hay can be analyzed, the better chance of idenitfying the
-needle, or the haystack.
+needle.
 
 \section{Related Work}
 \label{sec:related_work}
@@ -760,16 +763,8 @@ new field \texttt{SSLShortDuration} is appended to the ad's dictionary entry
 and set to the boolean value True.
 On the other hand, if the certificate was issued more than 24 hous before
 the site was accessed, the value is set to False.
-
-The SSL oracle is a bit different from the earlier three in terms of overall
-utility.
-Initially, I assumed that very recently issued SSL certificatess could be an
-indication
-of a brand new website, and this could be a strong indicator of maliciousness.
-While I still think this may be true, I have found that a number of sites
-legitimatley use very recently issued SSL certificates as well.
-While the oracle I think still has some analytical value, it's usefullness
-as an indicator of malicousness deserves more study.
+This check aims to identfiy new sites set up specifically for the currently
+running malvertising campaign.
 
 \paragraph{Inidicator Updates}
 One important final piece of functionality provided by the Classifier module is
@@ -916,20 +911,23 @@ For the Sakib and Huang set, this equates to 3.33\%.
 
 Of these 350, no malicious advertisements were identified, but I did have 9
 false positives.
-Subsequent examination was undertaken to verify that these URLs did not
-lead to malicious landing pages.
+\footnote{Subsequent examination was undertaken to verify that the URLs for all
+positive oracle responses did not lead to malicious landing pages.}
 This query set had 45 failures for a failure rate of 12.9\%.
 
 The 2023 query set from Nguyen and Bein produced substantially more
 advertisements with 795 ads generated.
 These ads resulted from 21 terms executed 150 times each for a total of 3,150
 searches.
-The advertisment percentage for this set was a substantial 25.2.
+The advertisment percentage for this set was a substantial 25.2\%.
 23 False positives were generated from these queires, with no malicious
 advertismenets detected.
 
-Finally, 
-
+Finally, the LLM query set produced only 95 advertisements across 3,750 total
+queries generated from 25 search terms.
+9 False positives were generated from these queries which is 2.5\% of the number
+of total Queries.
+Of the total requests, only 2 failed entirely.
 
 \begin{table*}[htbp]
   \centering
@@ -956,40 +954,129 @@ Finally,
   \end{tabular}
 \end{table*}
 
-Discuss how my expirement ran
-- date
-- time taken
-- number of queries executed
-- Interpreter and methods used
+\subsection{Findings and Evaluation}
+\subsubsection{Test Run Findings}
+In terms of identification of malicious advertisements, I was not able to detect
+any malicious ads via this tool at the time I executed the above test.
+There are a number of potential explanations for this result, and likely more
+than one of these played a role in the null outcome I observed.
 
-Review what the output looks like (what form)
-include screenshot if it will be helpful.
+One factor that could help explain my lack of malicious
+advertisement identification is that there were simply no malicious
+advertisements to identify.
+In order to positively identify a malicious advertisement, one has to exist to be
+analyzed.
+The decisions around when and where malicious advertisements are presented are
+based on a number of factors.
+It is possible that there were in fact no malicious advertisements
+to detect during the time my test ran.
 
-talk about oracle FP's here and how they illustrate that the oracls work as
+A second reason that the tool did not identify any malicious advertisements, may
+be that none of the query sets I used resulted in the creation of any malicious
+advertisements.
+Using known query sets from previous work was an attempt to increase the chances
+of unearthing malicious advertisements.
+Still, the terms used may not be ones that match up with current malicious
+malvertising campaigns.
+
+Another possible explanation for my null result is that the cloaking steps taken
+by any malicious ads I missed were beyond this tools ability to bypass in its
+current version.
+One example could be if URL's were hidden in images that would be pulled via
+JavaScript and used for redirection.
+This miss would be due to the decision to exlude images and media resources from
+any HTTP responses.
+While decisions like this were made intentionally to prioritize speed of
+exeuction and bandwith, it is important to recognize that this is a tradeoff for less
+coverage.
+
+Finally, it is important to address the unknown unknowns.
+Since I was not able to identify any malicious advertisements, it could be
+some other factor entirely which led to this null output.
+
+\subsubsection{Evaluation}
+For the reasons listed above, malcious advertisement identification alone is a
+poor measure of overall tool utility, and the tool itself can still
+be evaluated on a number of different levels.
+
+\paragraph{Speed}
+In under 6 hours I was able to successfully request the output of 17,4000 search
+queries.
+220 requests failed entirely, which equates to 1.2\% of all queries.
+A more accurate comparison is the failure rate against the number of
+advertisements generated.
+SERP request failures are re-executed at no charge by the SERP provider, so the
+failures reflected by this number occurred
+at the level of the Detector module after the intial ad URLS had been returned.
+When failures are compared against the number of ad URLS, the rate is
+signifigantly higher at 17.7\%.
+Interestingly, the majority of queries had no failures whatsoever, but a
+handful showed very high failure rates.
+For example, the query \texttt{Web Development} was responsible for 70 failures.
+
+My inital goal for this project was a tool that could evaluate over 10,000
+queries in less than a day, and in the end I was able to nearly double this.
+Multi-threading and asynchronous network calls account for this speedy evaluation.
+SERP responses can take 2 to 3 seconds to be returned, so without this
+functionality
+the tool would have been substantially slower.
+
+\paragraph{Accuracy}
+Due to the fact that no malicious advertsiements were identified, judging the
+tool based on accuracy is challenging.
+Of the 17,400 requests, 40 advertisements were marked as suspicious by at
+least one of the Oracles.
+This works out to a 3.2\% False positive rate.
+In planning, my initial assessment was that I would consider an accuracy rate of
+70-90\% good, 90-99\% great, and 100\% excellent.
+While I could claim that my accuracty was greater than 96\% based on the FP
+count, I think that is somewhat misleading due to the fact that at present my
+assesment cannot fully account for false negatives.
+Becuase of this, I would asses my accurace as good.
+
+\paragraph{Oracles}
+The final method of evaluation I pre-selected for this tool was the number of
+oracles implemented.
+My inital goal was to implement 3 oracles, which I would evaluate as great, but
+in the end I created four distinct oracles, which evaluates to excellent.
+
+The Oracles themselves can be evaluated based on the false postives they
+generate.
+One exception to this is the URL oracle, which did not generate any false
+positives at all.
+I can state that none of the returned final URLs matched any URL's found in the
+URLHaus malicious URL list.
+
+The False positives I received from the Domain oracle were all instances where
+the actual malicious domains were substrings of the domains observed.
+One illustrative example of this is the domain \texttt{pdfpro.com}, which was
+flagged by the oracle, but is not malicious.
+I intentionally designed the oracle to search in this way so that if a subdomain
+was included, the oracle would still fire.
+This means that \texttt{pdfpro.com} domain matches the known malicious domains
+\texttt{viewpdfpro.com}, \texttt{smartpdfpro.com} and more.
+While this is a false positive it demonstrates that the oracle works as
 expected.
 
-Under each oracle, mention fps and how they present
+In a similar vien, the false positives I received for the ClickFix oracle did
+in fact have javascript in the DOM capable of sending text to a users clipboard.
+This was not being used for clickfix however, it was being used legitimately.
 
-\subsection{Findings and Evaluation}
-No ads found :(
-- Cloacking
-- Short time frames malicious ads run
-- Query coverage
-
-summarize what was done (number of queires executes)
-
-Compare number of ads found across query sources
-- good spot for a bar graph to illustrate.
-
-Compare number of failed responses across the three query sets
-- another good spot for a graph
-
-\subsection{Comparisons to previous work}
-May not use this, we will see.  not sure if there is enough direct comparisons
-to warrant an entire subsection.
+Finally, the SSL oracle false positive was for a brand new SSL certificate that
+was very young but non-malicious site.
+Although this resulted in a false positive, it also demonstrates that the
+oracle is working as expected.
 
 \section{Future Work}
 \label{sec:future_work}
+Using this tool with non-Google search sites is the logical next step to take
+this research.
+Malvertising is not specific to any one search provider, so running the tool
+against other search engines like Bing and Yahoo would be interesting next steps.
+In a similar vein, the tool could be modified slightly to work with non-search
+engine sites altogether.
+
+Another interesting dir
 Useage with other search engines
 
 Useage with otehr API providers
