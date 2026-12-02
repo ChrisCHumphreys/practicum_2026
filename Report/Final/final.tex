@@ -925,9 +925,11 @@ advertismenets detected.
 
 Finally, the LLM query set produced only 95 advertisements across 3,750 total
 queries generated from 25 search terms.
-9 False positives were generated from these queries which is 2.5\% of the number
+8 False positives were generated from these queries which is 8.4\% of the number
 of total Queries.
 Of the total requests, only 2 failed entirely.
+The high false positive rate should be viewed in light of the total number of
+advertisements identified, which was the lowest of the 3 sets.
 
 \begin{table*}[htbp]
   \centering
@@ -1072,30 +1074,71 @@ oracle is working as expected.
 Using this tool with non-Google search sites is the logical next step to take
 this research.
 Malvertising is not specific to any one search provider, so running the tool
-against other search engines like Bing and Yahoo would be interesting next steps.
+against other search engines like Bing and Yahoo would be interesting
+next steps.
 In a similar vein, the tool could be modified slightly to work with non-search
 engine sites altogether.
+As an example, It couldl use the oracles against all advertisement found on the
+1,000 most popular websites by daily traffic.
 
-Another interesting dir
-Useage with other search engines
+Staying within search engine result output, I think it would be interesting to
+run the oracles against all legitimate search results rather than ads and see
+if malicious websites could be found that way.
+The modifications required to the code would be minimal, and it could be
+interesting to see if malware could be identified on pages whose owners may not
+even be aware that their website has been compromised.
 
-Useage with otehr API providers
+This tool, and it's use of SERP and Residential Proxy services, could also
+serve as a useful way of comparing the performance of different providers.
+The same queiries could be used against different providers and then factors
+like number of ads generated, response time, cost and more could be compared
+objectively.
 
-New or different oracles, easy to add or remove, each is a method.
-- If cost and efficiency less important, could be useful to try more
-analytically expensive comparisons.
+More work needs to be done on the failure rate as well.
+While it could be specific to the query set, the Nguyen and Bein set saw a very
+high failure rate that deserves more study.
 
-Non-Search engine advertising analysis
+Finally, in my implemetation, I intentionally prioritized speed and efficiency
+at the expense of
+some cloaking protections.
+Research that repeats my testing but with longer timeout values, less concurrent
+requests, and even intentional pacing of requests, for example spreading requests
+across a full 24 hours may result in identification of advertisements my
+implementation did not.
 
-Better cloaking avoidance
-
-round the clock querying
-
-Better output in terms of numbers for Executor for final counts
+Finally, each oracle is a method in my Classifier object.
+This means that additional oracles can very easily be added.
+Oracle checks for known malware, social engineering indicators (ie. Fake Tech Support
+Scams), and more could be plugged in for wider coverage.
 
 \section{Conclusion}
 \label{sec:conclusion}
-Summarize everything together.
+Malicious advertising remains a problem that warrants more study.
+Recent techniques such as ClickFix show how much impact malcious advertisements can
+inflict.
+
+This work outlines a tool that can collect and analyze a huge number of
+advertisements in a fast and efficient manner.
+The tool uses a multi-threaded and asynchronous architecture capable of running
+hundreds of requests concurrently.
+It analyzes these findings via 4 oracles, each of which is capable of
+identifying a certain indicator of maliciousness.
+When executed against three different query sets, the number of false positives
+is very low.
+
+When the tool is used with query sets from an LLM and the work of other
+researchers, it demonstrates that it is capable of analyzing advertisements on
+mass under real world conditions.
+
+In terms of practicum evaluation, I implemented more oracles than I initially
+planned, and I exceeded the miminum number of queries I wanted to be able to
+run in a single day by a large margin.
+My false positive rate is accpetable at 3.2\% of total ads, but I am dissapointed
+by my failure rate which was 17.7\% overall.
+I did not identify any malicious advertisements.
+
+Much research is left to do on this topic, and I hope that the work shown here
+will be useful to others as they continue this work.
 
 %%
 %% The next two lines define the bibliography style to be used, and
