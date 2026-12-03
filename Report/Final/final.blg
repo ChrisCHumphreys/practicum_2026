@@ -13,51 +13,52 @@ Reallocated global_strs (elt_size=200001) to 20 items from 10.
 Reallocated glb_str_end (elt_size=4) to 20 items from 10.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Warning--empty address in blancaflor_2024_ai_chat
+Warning--empty address in huang_2017_game_theoretic
 Warning--empty publisher in invernizzi_2016_cloak
 Warning--empty address in invernizzi_2016_cloak
 Warning--empty address in kumari_2024_ml_classification
 Warning--empty publisher in nguyen_2023_data_science
 Warning--empty address in nguyen_2023_data_science
 Warning--empty address in sakib_2015_automated_collection
-You've used 15 entries,
+You've used 16 entries,
             6273 wiz_defined-function locations,
-            1605 strings with 21634 characters,
-and the built_in function-call counts, 14348 in all, are:
-= -- 1669
-> -- 395
+            1611 strings with 21905 characters,
+and the built_in function-call counts, 15572 in all, are:
+= -- 1795
+> -- 442
 < -- 0
-+ -- 122
-- -- 153
-* -- 890
-:= -- 1441
-add.period$ -- 84
-call.type$ -- 15
-change.case$ -- 91
-chr.to.int$ -- 15
-cite$ -- 22
-duplicate$ -- 1358
-empty$ -- 953
-format.name$ -- 177
-if$ -- 3300
++ -- 140
+- -- 168
+* -- 987
+:= -- 1561
+add.period$ -- 89
+call.type$ -- 16
+change.case$ -- 100
+chr.to.int$ -- 16
+cite$ -- 24
+duplicate$ -- 1473
+empty$ -- 1033
+format.name$ -- 196
+if$ -- 3586
 int.to.chr$ -- 2
 int.to.str$ -- 1
-missing$ -- 29
-newline$ -- 178
-num.names$ -- 105
-pop$ -- 475
+missing$ -- 34
+newline$ -- 186
+num.names$ -- 112
+pop$ -- 528
 preamble$ -- 1
-purify$ -- 211
+purify$ -- 228
 quote$ -- 0
-skip$ -- 543
+skip$ -- 585
 stack$ -- 0
-substring$ -- 1114
-swap$ -- 116
+substring$ -- 1198
+swap$ -- 126
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 436
-warning$ -- 7
-while$ -- 109
+type$ -- 466
+warning$ -- 8
+while$ -- 115
 width$ -- 0
-write$ -- 336
-(There were 7 warnings)
+write$ -- 356
+(There were 8 warnings)

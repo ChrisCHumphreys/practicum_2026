@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{15}
+\begin{thebibliography}{16}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -84,6 +84,20 @@
 \newblock
 \newblock
 \shownote{Accessed: November 27, 2026}.
+
+
+\bibitem[Huang et~al\mbox{.}(2017)]%
+        {huang_2017_game_theoretic}
+\bibfield{author}{\bibinfo{person}{Chin-Tser Huang},
+  \bibinfo{person}{Muhammad~N. Sakib}, \bibinfo{person}{Charles Kamhoua},
+  \bibinfo{person}{Kevin Kwiat}, {and} \bibinfo{person}{Laurent Njilla}.}
+  \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{A game theoretic approach for inspecting web-based
+  malvertising}. In \bibinfo{booktitle}{\emph{2017 IEEE International
+  Conference on Communications (ICC)}}. \bibinfo{publisher}{IEEE},
+  \bibinfo{pages}{1--6}.
+\newblock
+\href{https://doi.org/10.1109/icc.2017.7996807}{doi:\nolinkurl{10.1109/icc.2017.7996807}}
 
 
 \bibitem[Huang et~al\mbox{.}(2020)]%
